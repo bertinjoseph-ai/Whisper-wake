@@ -401,13 +401,40 @@ function testNow() {
   playSound();
 }
 
+function getMinuteKey(date) {
+  return `${date.getFullYear()}-${date.getMonth()}-${date.getDate()}-${date.getHours()}-${date.getMinutes()}`;
+}
+
 function checkAlarms() {
   const now = new Date();
-  const minuteKey = `${now.getFullYear()}-${now.getMonth()}-${now.getDate()}-${now.getHours()}-${now.getMinutes()}`;
-  const hhmm = `${String(now.getHours()).padStart(2, "0")}:${String(now.getMinutes()).padStart(2, "0")}`;
+  const minuteKey = getMinuteKey(now);
   if (lastMinuteTriggered === minuteKey) return;
-  const due = alarms.some(alarm => alarm.on && alarm.time === hhmm && alarm.days.includes(now.getDay()));
-  if (due && headphonesConnected) { lastMinuteTriggered = minuteKey; playSound(); }
+
+  const hhmm = `${String(now.getHours()).padStart(2, "0")}:${String(now.getMinutes()).padStart(2, "0")}`;
+  const due = alarms.some(alarm =>
+    alarm.on &&
+    alarm.time === hhmm &&
+    alarm.days.includes(now.getDay())
+  );
+
+  if (!due) return;
+
+  // If the page was inactive in the background, check again when it becomes visible.
+  // The page must be running and the headphones must be active at trigger time.
+  if (!headphonesConnected) {
+    detectHeadphones();
+    return;
+  }
+
+  lastMinuteTriggered = minuteKey;
+  playSound();
+}
+
+function handleVisibilityChange() {
+  if (document.visibilityState === "visible") {
+    detectHeadphones();
+    checkAlarms();
+  }
 }
 
 document.addEventListener("click", event => {
@@ -433,6 +460,8 @@ document.querySelectorAll("#dayPicker .day").forEach(button => button.addEventLi
 document.getElementById("musicFile").addEventListener("change", loadMyMusic);
 document.getElementById("volume").addEventListener("input", event => { player.volume = Number(event.target.value) / 100; });
 if (navigator.mediaDevices?.addEventListener) navigator.mediaDevices.addEventListener("devicechange", detectHeadphones);
+document.addEventListener("visibilitychange", handleVisibilityChange);
+window.addEventListener("focus", checkAlarms);
 
 player.src = DEFAULT_MUSIC;
 player.volume = 0.7;
