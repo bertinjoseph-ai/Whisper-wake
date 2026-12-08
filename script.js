@@ -1,3 +1,38 @@
+// CONTROLLO CUFFIE MANUALE - FIX WHISPER WAKE
+let cuffieCollegate = false;
+
+function aggiornaStatoCuffie() {
+  const el = document.getElementById('hpStatus');
+  if (!el) return;
+  if (cuffieCollegate) {
+    el.className = 'headphone-status ok';
+    el.innerHTML = '✅ Cuffie collegate - suonerà solo per te';
+    el.style.borderColor = '#00ff88';
+    el.style.color = '#00ff88';
+  } else {
+    el.className = 'headphone-status';
+    el.innerHTML = '⚠️ Cuffie NON collegate - Tocca qui per dire che le hai messe';
+    el.style.borderColor = '#ff5555';
+    el.style.color = '#ff5555';
+    el.style.cursor = 'pointer';
+    el.onclick = () => {
+      cuffieCollegate = !cuffieCollegate;
+      aggiornaStatoCuffie();
+    };
+  }
+}
+
+// Controllo automatico quando cambi dispositivo
+if (navigator.mediaDevices) {
+  navigator.mediaDevices.addEventListener('devicechange', () => {
+    // Safari non lo rileva bene, quindi chiediamo a te
+    aggiornaStatoCuffie();
+  });
+}
+
+// All'avvio, parte come NON collegate per sicurezza
+document.addEventListener('DOMContentLoaded', aggiornaStatoCuffie);
+setTimeout(aggiornaStatoCuffie, 500);
 let alarms = JSON.parse(localStorage.getItem('svegliaCuffie') || '[]');
 let headphonesConnected = false;
 let audioCtx = null, myMusicURL = null;
