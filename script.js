@@ -117,8 +117,6 @@ function updatePill() {
 function setManualHeadphones() {
   manualHeadphonesEnabled = !manualHeadphonesEnabled;
   if (manualHeadphonesEnabled) {
-    // In manual mode use the device's current default audio output. Browser APIs
-    // do not expose Bluetooth connection status on every platform.
     selectedOutputId = null;
     selectedOutputLabel = "";
     headphonesConnected = true;
@@ -151,7 +149,6 @@ function setConnected(device) {
 }
 
 async function detectHeadphones() {
-  // Do not let background polling undo an explicit manual activation.
   if (manualHeadphonesEnabled || detectionInProgress) return;
   const mediaDevices = navigator.mediaDevices;
   if (!mediaDevices?.enumerateDevices) return;
@@ -209,7 +206,7 @@ function loadMyMusic(event) {
   player.src = myMusicURL;
   player.load();
   routeAudioToSelectedOutput();
-  document.getElementById("musicName").textContent = `${file.name} (tua canzone)`;
+  document.getElementById("musicName").textContent = `${file.name} (salvataggio in corso…)`;
   saveSongToBrowser(file);
 }
 
@@ -220,46 +217,94 @@ function useDefault() {
   player.load();
   routeAudioToSelectedOutput();
   document.getElementById("musicName").textContent = "Musica Classica Rilassante";
-  if (window.indexedDB) indexedDB.deleteDatabase(DB_NAME);
+  if (window.indexedDB) {
+    const request = indexedDB.open(DB_NAME, 1);
+    request.onsuccess = () => {
+      const db = request.result;
+      if (db.objectStoreNames.contains("musica")) {
+        const tx = db.transaction("musica", "readwrite");
+        tx.objectStore("musica").delete("canzoneDefault");
+        tx.objectStore("musica").delete("nomeCanzone");
+        tx.oncomplete = () => db.close();
+      } else db.close();
+    };
+  }
 }
 
-function saveSongToBrowser(file) {
-  if (!window.indexedDB) return;
-  const reader = new FileReader();
-  reader.onload = () => {
+function openMusicDatabase() {
+  return new Promise((resolve, reject) => {
+    if (!window.indexedDB) { reject(new Error("Questo browser non supporta l'archiviazione locale.")); return; }
     const request = indexedDB.open(DB_NAME, 1);
     request.onupgradeneeded = event => {
-      if (!event.target.result.objectStoreNames.contains("musica")) event.target.result.createObjectStore("musica");
-    };
-    request.onsuccess = event => {
       const db = event.target.result;
-      const tx = db.transaction("musica", "readwrite");
-      tx.objectStore("musica").put(reader.result, "canzoneDefault");
-      tx.objectStore("musica").put(file.name, "nomeCanzone");
-      tx.oncomplete = () => db.close();
-      tx.onerror = () => { db.close(); alert("Non è stato possibile salvare il file audio."); };
+      if (!db.objectStoreNames.contains("musica")) db.createObjectStore("musica");
     };
-  };
-  reader.onerror = () => alert("Impossibile leggere il file selezionato.");
-  reader.readAsDataURL(file);
+    request.onsuccess = () => resolve(request.result);
+    request.onerror = () => reject(request.error || new Error("Apertura archivio non riuscita."));
+    request.onblocked = () => reject(new Error("Archivio audio bloccato da un'altra scheda."));
+  });
 }
 
-function loadSavedSong() {
-  if (!window.indexedDB) return;
-  const request = indexedDB.open(DB_NAME, 1);
-  request.onupgradeneeded = event => {
-    if (!event.target.result.objectStoreNames.contains("musica")) event.target.result.createObjectStore("musica");
-  };
-  request.onsuccess = event => {
-    const db = event.target.result;
-    if (!db.objectStoreNames.contains("musica")) { db.close(); return; }
-    const tx = db.transaction("musica", "readonly");
-    const song = tx.objectStore("musica").get("canzoneDefault");
-    const name = tx.objectStore("musica").get("nomeCanzone");
-    song.onsuccess = () => { if (typeof song.result === "string") { myMusicURL = song.result; player.src = song.result; } };
-    name.onsuccess = () => { if (typeof name.result === "string") document.getElementById("musicName").textContent = `${name.result} (salvata)`; };
-    tx.oncomplete = () => { db.close(); routeAudioToSelectedOutput(); };
-  };
+async function saveSongToBrowser(file) {
+  let db;
+  try {
+    db = await openMusicDatabase();
+    await new Promise((resolve, reject) => {
+      const tx = db.transaction("musica", "readwrite");
+      const store = tx.objectStore("musica");
+      // IndexedDB stores the original audio Blob locally; no base64 expansion.
+      store.put(file, "canzoneDefault");
+      store.put(file.name, "nomeCanzone");
+      tx.oncomplete = resolve;
+      tx.onerror = () => reject(tx.error || new Error("Salvataggio audio non riuscito."));
+      tx.onabort = () => reject(tx.error || new Error("Salvataggio audio annullato."));
+    });
+    if (navigator.storage?.persist) {
+      try { await navigator.storage.persist(); } catch (_) { /* persistence request is optional */ }
+    }
+    document.getElementById("musicName").textContent = `${file.name} (salvata sul dispositivo)`;
+  } catch (error) {
+    console.error("Impossibile salvare il file audio localmente:", error);
+    document.getElementById("musicName").textContent = `${file.name} (non salvata)`;
+    alert("La canzone è caricata, ma il browser non è riuscito a salvarla sul dispositivo. Controlla lo spazio disponibile e le impostazioni del browser.");
+  } finally {
+    if (db) db.close();
+  }
+}
+
+async function loadSavedSong() {
+  let db;
+  try {
+    db = await openMusicDatabase();
+    if (!db.objectStoreNames.contains("musica")) return;
+    const { song, name } = await new Promise((resolve, reject) => {
+      const tx = db.transaction("musica", "readonly");
+      const store = tx.objectStore("musica");
+      const songRequest = store.get("canzoneDefault");
+      const nameRequest = store.get("nomeCanzone");
+      tx.oncomplete = () => resolve({ song: songRequest.result, name: nameRequest.result });
+      tx.onerror = () => reject(tx.error || new Error("Lettura archivio audio non riuscita."));
+    });
+    if (!song) return;
+    let savedBlob = song;
+    // Migrate audio saved by the previous version as a base64 data URL.
+    if (typeof song === "string" && song.startsWith("data:audio/")) {
+      savedBlob = await (await fetch(song)).blob();
+      const migration = db.transaction("musica", "readwrite");
+      migration.objectStore("musica").put(savedBlob, "canzoneDefault");
+    }
+    if (!(savedBlob instanceof Blob)) throw new Error("Il file audio salvato non è valido.");
+    if (myMusicURL?.startsWith("blob:")) URL.revokeObjectURL(myMusicURL);
+    myMusicURL = URL.createObjectURL(savedBlob);
+    player.src = myMusicURL;
+    player.load();
+    if (typeof name === "string" && name) document.getElementById("musicName").textContent = `${name} (salvata sul dispositivo)`;
+    await routeAudioToSelectedOutput();
+  } catch (error) {
+    console.warn("Caricamento della canzone salvata non riuscito:", error);
+  } finally {
+    if (db) db.close();
+  }
 }
 
 function unlockAudio() {
