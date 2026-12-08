@@ -1,3 +1,16 @@
+html, body {
+  width: 100% !important;
+  margin: 0 !important;
+  padding: 0 !important;
+  background: #0b0b1a !important;
+}
+.app, .container, main, .wrap {
+  max-width: 100% !important;
+  width: 100% !important;
+  margin: 0 !important;
+  padding: 20px !important;
+  box-sizing: border-box;
+}
 * { box-sizing: border-box; -webkit-tap-highlight-color: transparent; }
 body { margin: 0; background: #000; font-family: -apple-system, BlinkMacSystemFont, "SF Pro Display", sans-serif; color: white; }
 .app { max-width: 430px; margin: 0 auto; min-height: 100vh; background: linear-gradient(180deg, #1a1a2e 0%, #0a0a12 60%, #000 100%); padding: 20px 18px 100px; position: relative; }
