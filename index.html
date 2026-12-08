@@ -25,23 +25,21 @@
 
     <button id="statusPill" class="pill off" type="button" data-action="open-settings">
       <span id="statusDot">🔴</span>
-      <span id="statusText">Cuffie non collegate</span>
+      <span id="statusText">Seleziona le cuffie per attivare il rilevamento</span>
       <span class="chevron">›</span>
     </button>
 
     <div id="stopBar" class="stop-bar hidden">
-      <span>⏰ Sta suonando in cuffia...</span>
+      <span>⏰ Sta suonando nell'uscita audio selezionata...</span>
       <button type="button" data-action="stop-alarm">⏹️ STOP</button>
     </div>
 
     <div id="alarmList"></div>
-
     <div class="empty" id="emptyState">
       <div class="empty-icon">⏰</div>
       <p>Nessuna sveglia</p>
       <small>Premi + per crearne una</small>
     </div>
-
     <button class="fab" type="button" data-action="open-add" aria-label="Aggiungi sveglia">+</button>
 
     <section id="addModal" class="modal hidden" role="dialog" aria-modal="true" aria-labelledby="addTitle">
@@ -75,20 +73,13 @@
           <h2 id="settingsTitle">⚙️ Impostazioni</h2>
           <button type="button" data-action="close-settings" aria-label="Chiudi">✕</button>
         </div>
-
         <div class="section">
-          <p class="section-title">CUFFIE BLUETOOTH - AUTO</p>
-          <div class="row">
-            <span>🎧 Cuffie collegate (auto)</span>
-            <label class="switch" aria-label="Simula cuffie collegate">
-              <input type="checkbox" id="simCuffie"><span></span>
-            </label>
-          </div>
-          <p class="hint">Il rilevamento automatico dipende dal browser. Se è attivo, la sveglia non suona quando nessun dispositivo audio è disponibile.</p>
-          <button class="btn-test" type="button" data-action="test-now">▶️ TESTA ORA - Prova in cuffia</button>
+          <p class="section-title">USCITA AUDIO</p>
+          <p class="hint">Scegli le cuffie nel selettore del browser. Quando vengono scollegate, il browser avvisa l'app se supporta il rilevamento dei dispositivi. Le API web non garantiscono l'identificazione automatica del tipo Bluetooth su tutti i dispositivi.</p>
+          <button class="btn-test" type="button" data-action="choose-headphones">🎧 Seleziona cuffie</button>
+          <button class="btn-secondary" type="button" data-action="test-now">▶️ Prova il suono</button>
           <button class="btn-stop" type="button" data-action="stop-alarm">⏹️ Ferma Suono</button>
         </div>
-
         <div class="section">
           <p class="section-title">MUSICA</p>
           <div class="row"><span id="musicName">Musica Classica Rilassante</span></div>
@@ -96,7 +87,6 @@
           <p class="hint">Puoi caricare WAV, MP3 o M4A. Resta salvata nel browser.</p>
           <button class="btn-secondary" type="button" data-action="use-default">Torna alla Classica di Default</button>
         </div>
-
         <div class="section">
           <p class="section-title">SUONO</p>
           <div class="row"><label for="volume">🔊 Volume</label><input type="range" id="volume" min="0" max="100" value="70"></div>
@@ -105,7 +95,6 @@
         </div>
       </div>
     </section>
-
     <audio id="player" loop preload="metadata"></audio>
   </main>
   <script src="script.js"></script>
