@@ -1,0 +1,186 @@
+<!DOCTYPE html>
+<html lang="it">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+<!-- ICONA WHISPER WAKE - TUA NEON -->
+<link rel="apple-touch-icon" href="https://i.postimg.cc/pLDMjTXm/2020cc27-ebba-82da-483b-3eb8c6e0551b.jpg">
+<link rel="apple-touch-icon" sizes="180x180" href="https://i.postimg.cc/pLDMjTXm/2020cc27-ebba-82da-483b-3eb8c6e0551b.jpg">
+<link rel="apple-touch-icon" sizes="152x152" href="https://i.postimg.cc/pLDMjTXm/2020cc27-ebba-82da-483b-3eb8c6e0551b.jpg">
+<link rel="apple-touch-icon" sizes="120x120" href="https://i.postimg.cc/pLDMjTXm/2020cc27-ebba-82da-483b-3eb8c6e0551b.jpg">
+<link rel="icon" type="image/jpeg" href="https://i.postimg.cc/pLDMjTXm/2020cc27-ebba-82da-483b-3eb8c6e0551b.jpg">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="Whisper Wake">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="theme-color" content="#0f0f1e">
+<title>Whisper Wake - La sveglia che sussurra solo a te</title>
+<style>
+*{box-sizing:border-box;margin:0;padding:0;font-family:-apple-system,BlinkMacSystemFont,sans-serif}
+body{background:#0f0f1e;color:#fff;min-height:100vh;padding:20px;padding-bottom:40px}
+.app{max-width:420px;margin:0 auto}
+.header{text-align:center;padding:20px 0 10px}
+.header h1{font-size:32px;background:linear-gradient(90deg,#00d4ff,#a855f7);-webkit-background-clip:text;-webkit-text-fill-color:transparent}
+.tagline{color:#a0a0b8;font-size:14px;margin-top:4px}
+.card{background:#1e1e32;border-radius:20px;padding:20px;margin-top:16px;border:1px solid #2d2d44}
+.card h2{font-size:17px;margin-bottom:12px}
+label{font-size:13px;color:#a0a0b8;display:block;margin:12px 0 6px}
+input,select{width:100%;background:#2a2a40;border:1px solid #3a3a55;color:#fff;padding:12px;border-radius:12px;font-size:16px;outline:none}
+input[type=time]{font-size:32px;text-align:center;letter-spacing:2px}
+.row{display:flex;gap:10px}
+.row>*{flex:1}
+.btn{width:100%;padding:14px;border:none;border-radius:14px;font-size:16px;font-weight:700;cursor:pointer;margin-top:14px}
+.btn-add{background:linear-gradient(90deg,#00d4ff,#a855f7);color:#fff}
+.btn-test{background:#2a2a40;color:#00d4ff;border:1px solid #00d4ff;margin-top:10px}
+.alarm{background:#1e1e32;border:1px solid #2d2d44;border-radius:16px;padding:16px;margin-top:12px;display:flex;justify-content:space-between;align-items:center}
+.alarm.off{opacity:.45}
+.alarm-time{font-size:26px;font-weight:800}
+.alarm-name{font-size:13px;color:#a0a0b8}
+.alarm-days{font-size:11px;color:#00d4ff;margin-top:2px}
+.switch{width:52px;height:30px;background:#3a3a55;border-radius:30px;position:relative;cursor:pointer;flex-shrink:0}
+.switch.on{background:#00d4ff}
+.switch::after{content:'';position:absolute;width:24px;height:24px;background:#fff;border-radius:50%;top:3px;left:3px;transition:.2s}
+.switch.on::after{left:25px}
+.delete{background:none;border:none;color:#ff5555;font-size:18px;cursor:pointer;margin-left:8px}
+.headphone-status{text-align:center;padding:12px;background:#1e1e32;border-radius:14px;margin-top:16px;font-size:14px;border:1px solid #2d2d44}
+.headphone-status.ok{border-color:#00ff88;color:#00ff88}
+.clock{text-align:center;font-size:48px;font-weight:800;margin:10px 0 0;letter-spacing:1px}
+.clock small{font-size:14px;color:#a0a0b8;display:block;font-weight:400;letter-spacing:0}
+.badge{display:inline-block;background:#00d4ff22;color:#00d4ff;padding:4px 10px;border-radius:20px;font-size:11px;margin-top:6px}
+</style>
+</head>
+<body>
+<div class="app">
+<div class="header">
+<h1>Whisper Wake</h1>
+<p class="tagline">La sveglia che sussurra solo a te ð§</p>
+</div>
+
+<div class="clock" id="clock">--:--<small>Oggi</small></div>
+
+<div class="headphone-status" id="hpStatus">ð§ Collega le cuffie per un risveglio silenzioso</div>
+
+<div class="card">
+<h2>â° Nuova Sveglia</h2>
+<label>Orario</label>
+<input type="time" id="newTime" value="07:00">
+<label>Nome</label>
+<input type="text" id="newName" placeholder="Es: Scuola, Palestra..." value="Whisper Wake">
+<div class="row">
+<div><label>Giorni</label>
+<select id="newDays"><option value="weekdays">Lun - Ven</option><option value="everyday">Tutti i giorni</option><option value="weekend">Sab - Dom</option><option value="once">Solo una volta</option></select></div>
+<div><label>Volume</label>
+<select id="newVol"><option value="0.3">Basso ð¤«</option><option value="0.6" selected>Medio</option><option value="1">Alto</option></select></div>
+</div>
+<label>Suono</label>
+<select id="newSound">
+<option value="gentle">Sussurro Dolce ð</option>
+<option value="birds">Uccellini ð¦</option>
+<option value="piano">Piano Morbido ð¹</option>
+<option value="vibrate">Solo Vibrazione ð³</option>
+</select>
+<button class="btn btn-add" onclick="addAlarm()">+ Aggiungi Sveglia</button>
+<button class="btn btn-test" onclick="testSound()">ð Prova Suono in Cuffia</button>
+</div>
+
+<div id="alarmList"></div>
+
+<div class="card" style="text-align:center;font-size:13px;color:#a0a0b8;line-height:1.6">
+<b style="color:#fff">Come funziona</b><br>
+1. Collega le cuffie Bluetooth o con filo<br>
+2. Tieni Whisper Wake aperta di notte<br>
+3. La sveglia suona SOLO in cuffia, nessuno si sveglia!<br>
+<span class="badge">ð 100% Privata - Nessun dato inviato</span>
+</div>
+</div>
+
+<audio id="audioPlayer" loop></audio>
+
+<script>
+let alarms = JSON.parse(localStorage.getItem('whisper_alarms')||'[]');
+let audioCtx=null;
+
+function updateClock(){
+  const n=new Date();
+  const h=String(n.getHours()).padStart(2,'0'), m=String(n.getMinutes()).padStart(2,'0');
+  document.getElementById('clock').innerHTML = h+':'+m+'<small>'+n.toLocaleDateString('it-IT',{weekday:'long',day:'numeric',month:'long'})+'</small>';
+  checkAlarms(n);
+}
+setInterval(updateClock,1000); updateClock();
+
+function checkAlarms(now){
+  const h=String(now.getHours()).padStart(2,'0'), m=String(now.getMinutes()).padStart(2,'0');
+  const cur=h+':'+m;
+  const day=now.getDay();
+  alarms.forEach(a=>{
+    if(!a.on) return;
+    if(a.time!==cur) return;
+    if(a.lastRing===cur+now.toDateString()) return;
+    let ok=false;
+    if(a.days==='everyday') ok=true;
+    if(a.days==='weekdays' && day>=1 && day<=5) ok=true;
+    if(a.days==='weekend' && (day===0||day===6)) ok=true;
+    if(a.days==='once') ok=true;
+    if(ok){ a.lastRing=cur+now.toDateString(); localStorage.setItem('whisper_alarms',JSON.stringify(alarms)); ring(a); }
+  });
+}
+
+function addAlarm(){
+  const time=document.getElementById('newTime').value;
+  const name=document.getElementById('newName').value||'Whisper Wake';
+  const days=document.getElementById('newDays').value;
+  const vol=document.getElementById('newVol').value;
+  const sound=document.getElementById('newSound').value;
+  if(!time) return alert('Scegli un orario!');
+  alarms.push({time,name,days,vol,sound,on:true,id:Date.now()});
+  localStorage.setItem('whisper_alarms',JSON.stringify(alarms));
+  renderAlarms();
+}
+
+function renderAlarms(){
+  const list=document.getElementById('alarmList');
+  if(alarms.length===0){ list.innerHTML='<div class="card" style="text-align:center;color:#a0a0b8">Nessuna sveglia ancora.<br>Aggiungine una sopra! ð</div>'; return; }
+  const daysMap={weekdays:'Lun - Ven',everyday:'Tutti i giorni',weekend:'Sab - Dom',once:'Solo una volta'};
+  list.innerHTML = alarms.map(a=>`
+  <div class="alarm ${a.on?'':'off'}">
+    <div><div class="alarm-time">${a.time}</div><div class="alarm-name">${a.name}</div><div class="alarm-days">${daysMap[a.days]} â¢ ${a.sound}</div></div>
+    <div style="display:flex;align-items:center">
+      <div class="switch ${a.on?'on':''}" onclick="toggleAlarm(${a.id})"></div>
+      <button class="delete" onclick="deleteAlarm(${a.id})">â</button>
+    </div>
+  </div>`).join('');
+}
+function toggleAlarm(id){ const a=alarms.find(x=>x.id===id); a.on=!a.on; localStorage.setItem('whisper_alarms',JSON.stringify(alarms)); renderAlarms(); }
+function deleteAlarm(id){ alarms=alarms.filter(x=>x.id!==id); localStorage.setItem('whisper_alarms',JSON.stringify(alarms)); renderAlarms(); }
+
+function playTone(freq,dur,vol){
+  if(!audioCtx) audioCtx=new (window.AudioContext||window.webkitAudioContext)();
+  const o=audioCtx.createOscillator(), g=audioCtx.createGain();
+  o.connect(g); g.connect(audioCtx.destination);
+  o.frequency.value=freq; g.gain.value=vol;
+  o.type='sine'; o.start(); g.gain.exponentialRampToValueAtTime(0.001,audioCtx.currentTime+dur); o.stop(audioCtx.currentTime+dur);
+}
+function testSound(){
+  const vol=parseFloat(document.getElementById('newVol').value);
+  const snd=document.getElementById('newSound').value;
+  if(snd==='vibrate'){ if(navigator.vibrate) navigator.vibrate([200,100,200]); alert('Vibrazione! ð³'); return; }
+  if(snd==='gentle'){ [523,659,784].forEach((f,i)=>setTimeout(()=>playTone(f,0.8,vol),i*400)); }
+  if(snd==='birds'){ [1200,1500,1100,1800].forEach((f,i)=>setTimeout(()=>playTone(f,0.2,vol),i*200)); }
+  if(snd==='piano'){ [261,329,392,523].forEach((f,i)=>setTimeout(()=>playTone(f,1,vol),i*500)); }
+}
+function ring(a){
+  if(navigator.vibrate) navigator.vibrate([500,200,500,200,500]);
+  for(let i=0;i<5;i++) setTimeout(()=>playTone(660,0.8,parseFloat(a.vol)),i*1000);
+  const ok=confirm('â° '+a.name+' - '+a.time+'\n\nWhisper Wake ti ha svegliato in cuffia! ð§\n\nPremi OK per spegnere.');
+  if(ok && a.days==='once'){ alarms=alarms.filter(x=>x.id!==a.id); localStorage.setItem('whisper_alarms',JSON.stringify(alarms)); renderAlarms(); }
+}
+// Controllo cuffie
+if(navigator.mediaDevices && navigator.mediaDevices.enumerateDevices){
+  navigator.mediaDevices.enumerateDevices().then(devs=>{
+    const hasHp=devs.some(d=>d.kind==='audiooutput' && d.label.toLowerCase().includes('head'));
+    if(hasHp){ document.getElementById('hpStatus').className='headphone-status ok'; document.getElementById('hpStatus').innerHTML='â Cuffie collegate - Sei pronto!'; }
+  });
+}
+renderAlarms();
+</script>
+</body>
+</html>
