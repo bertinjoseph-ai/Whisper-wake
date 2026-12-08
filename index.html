@@ -22,46 +22,26 @@
       </div>
       <button class="icon-btn" type="button" data-action="open-settings" aria-label="Apri impostazioni">⚙️</button>
     </header>
-
     <button id="statusPill" class="pill off" type="button" data-action="open-settings">
-      <span id="statusDot">🔴</span>
-      <span id="statusText">Seleziona le cuffie per attivare il rilevamento</span>
-      <span class="chevron">›</span>
+      <span id="statusDot">🔴</span><span id="statusText">Cuffie non rilevate</span><span class="chevron">›</span>
     </button>
-
     <div id="stopBar" class="stop-bar hidden">
       <span>⏰ Sta suonando nell'uscita audio selezionata...</span>
       <button type="button" data-action="stop-alarm">⏹️ STOP</button>
     </div>
-
     <div id="alarmList"></div>
-    <div class="empty" id="emptyState">
-      <div class="empty-icon">⏰</div>
-      <p>Nessuna sveglia</p>
-      <small>Premi + per crearne una</small>
-    </div>
+    <div class="empty" id="emptyState"><div class="empty-icon">⏰</div><p>Nessuna sveglia</p><small>Premi + per crearne una</small></div>
     <button class="fab" type="button" data-action="open-add" aria-label="Aggiungi sveglia">+</button>
 
     <section id="addModal" class="modal hidden" role="dialog" aria-modal="true" aria-labelledby="addTitle">
       <div class="sheet">
         <div class="sheet-handle"></div>
-        <div class="sheet-top">
-          <h2 id="addTitle">Nuova Sveglia</h2>
-          <button type="button" data-action="close-add" aria-label="Chiudi">✕</button>
-        </div>
-        <label for="newName">Nome sveglia</label>
-        <input id="newName" type="text" maxlength="60" placeholder="Es. Lavoro, Palestra..." value="Sveglia">
-        <label for="newTime">Orario</label>
-        <input id="newTime" type="time" value="07:30">
+        <div class="sheet-top"><h2 id="addTitle">Nuova Sveglia</h2><button type="button" data-action="close-add" aria-label="Chiudi">✕</button></div>
+        <label for="newName">Nome sveglia</label><input id="newName" type="text" maxlength="60" placeholder="Es. Lavoro, Palestra..." value="Sveglia">
+        <label for="newTime">Orario</label><input id="newTime" type="time" value="07:30">
         <span class="field-label">Giorni</span>
         <div class="days" id="dayPicker">
-          <button type="button" data-day="1" class="day active">Lun</button>
-          <button type="button" data-day="2" class="day active">Mar</button>
-          <button type="button" data-day="3" class="day active">Mer</button>
-          <button type="button" data-day="4" class="day active">Gio</button>
-          <button type="button" data-day="5" class="day active">Ven</button>
-          <button type="button" data-day="6" class="day">Sab</button>
-          <button type="button" data-day="0" class="day">Dom</button>
+          <button type="button" data-day="1" class="day active">Lun</button><button type="button" data-day="2" class="day active">Mar</button><button type="button" data-day="3" class="day active">Mer</button><button type="button" data-day="4" class="day active">Gio</button><button type="button" data-day="5" class="day active">Ven</button><button type="button" data-day="6" class="day">Sab</button><button type="button" data-day="0" class="day">Dom</button>
         </div>
         <button class="btn-main" type="button" data-action="save-alarm">Salva Sveglia</button>
       </div>
@@ -69,22 +49,17 @@
 
     <section id="settingsPage" class="modal hidden" role="dialog" aria-modal="true" aria-labelledby="settingsTitle">
       <div class="sheet full">
-        <div class="sheet-top">
-          <h2 id="settingsTitle">⚙️ Impostazioni</h2>
-          <button type="button" data-action="close-settings" aria-label="Chiudi">✕</button>
-        </div>
+        <div class="sheet-top"><h2 id="settingsTitle">⚙️ Impostazioni</h2><button type="button" data-action="close-settings" aria-label="Chiudi">✕</button></div>
         <div class="section">
-          <p class="section-title">USCITA AUDIO</p>
-          <p class="hint">Scegli le cuffie nel selettore del browser. Quando vengono scollegate, il browser avvisa l'app se supporta il rilevamento dei dispositivi. Le API web non garantiscono l'identificazione automatica del tipo Bluetooth su tutti i dispositivi.</p>
-          <button class="btn-test" type="button" data-action="choose-headphones">🎧 Seleziona cuffie</button>
+          <p class="section-title">RILEVAMENTO AUTOMATICO CUFFIE</p>
+          <p class="hint">Whisper Wake controlla automaticamente i dispositivi audio collegati e si aggiorna quando cambiano. Per motivi di privacy, alcuni browser richiedono di autorizzare o selezionare l'uscita una volta. Il riconoscimento del tipo di cuffia dipende dai nomi che il browser rende disponibili.</p>
+          <button class="btn-test" type="button" data-action="choose-headphones">🎧 Attiva rilevamento / seleziona cuffie</button>
           <button class="btn-secondary" type="button" data-action="test-now">▶️ Prova il suono</button>
           <button class="btn-stop" type="button" data-action="stop-alarm">⏹️ Ferma Suono</button>
         </div>
         <div class="section">
-          <p class="section-title">MUSICA</p>
-          <div class="row"><span id="musicName">Musica Classica Rilassante</span></div>
-          <input type="file" id="musicFile" accept="audio/*,.wav,.mp3,.m4a">
-          <p class="hint">Puoi caricare WAV, MP3 o M4A. Resta salvata nel browser.</p>
+          <p class="section-title">MUSICA</p><div class="row"><span id="musicName">Musica Classica Rilassante</span></div>
+          <input type="file" id="musicFile" accept="audio/*,.wav,.mp3,.m4a"><p class="hint">Puoi caricare WAV, MP3 o M4A. Resta salvata nel browser.</p>
           <button class="btn-secondary" type="button" data-action="use-default">Torna alla Classica di Default</button>
         </div>
         <div class="section">

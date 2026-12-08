@@ -4,6 +4,7 @@ const STORAGE_KEY = "svegliaCuffie";
 const DB_NAME = "SvegliaCuffieDB";
 const DEFAULT_MUSIC = "https://cdn.pixabay.com/download/audio/2022/03/10/audio_2c8c7c2e2a.mp3?filename=clair-de-lune-debussy-ambient-piano-11679.mp3";
 const DAY_NAMES = ["Dom", "Lun", "Mar", "Mer", "Gio", "Ven", "Sab"];
+const HEADPHONE_LABEL = /bluetooth|airpods|headphones?|cuffie|beats|sony|jbl|bose|earbuds?|earphones?|galaxy buds|pixel buds/i;
 const player = document.getElementById("player");
 let alarms = loadAlarms();
 let headphonesConnected = false;
@@ -13,6 +14,7 @@ let myMusicURL = null;
 let audioCtx = null;
 let staSuonando = false;
 let lastMinuteTriggered = "";
+let detectionInProgress = false;
 
 function loadAlarms() {
   try {
@@ -101,8 +103,8 @@ function updatePill() {
   pill.className = headphonesConnected ? "pill on" : "pill off";
   document.getElementById("statusDot").textContent = headphonesConnected ? "🟢" : "🔴";
   document.getElementById("statusText").textContent = headphonesConnected
-    ? `Uscita audio selezionata: ${selectedOutputLabel || "cuffie"}`
-    : "Seleziona le cuffie per attivare il rilevamento";
+    ? `Cuffie rilevate: ${selectedOutputLabel || "uscita audio"}`
+    : "Cuffie non rilevate";
   if (!headphonesConnected) stopAlarm();
 }
 
@@ -112,46 +114,75 @@ async function routeAudioToSelectedOutput() {
     if (typeof player.setSinkId === "function") await player.setSinkId(selectedOutputId);
     if (audioCtx && typeof audioCtx.setSinkId === "function") await audioCtx.setSinkId(selectedOutputId);
   } catch (error) {
-    console.warn("Il browser non ha potuto instradare l'audio verso l'uscita scelta.", error);
+    console.warn("Impossibile instradare l'audio verso l'uscita selezionata.", error);
+  }
+}
+
+function setConnected(device) {
+  const changed = selectedOutputId !== device.deviceId || !headphonesConnected;
+  selectedOutputId = device.deviceId;
+  selectedOutputLabel = device.label || "cuffie";
+  headphonesConnected = true;
+  updatePill();
+  if (changed) routeAudioToSelectedOutput();
+}
+
+async function detectHeadphones() {
+  const mediaDevices = navigator.mediaDevices;
+  if (detectionInProgress || !mediaDevices?.enumerateDevices) return;
+  detectionInProgress = true;
+  try {
+    const devices = await mediaDevices.enumerateDevices();
+    const outputs = devices.filter(device => device.kind === "audiooutput");
+
+    // Keep using the explicitly authorized output while it remains available.
+    if (selectedOutputId) {
+      const selected = outputs.find(device => device.deviceId === selectedOutputId);
+      if (selected) {
+        selectedOutputLabel = selected.label || selectedOutputLabel;
+        headphonesConnected = true;
+        updatePill();
+        return;
+      }
+      selectedOutputId = null;
+      selectedOutputLabel = "";
+    }
+
+    // Some browsers expose output labels only after the user has granted audio-output permission.
+    // Never guess that an unlabeled/default output is a headphone.
+    const candidate = outputs.find(device => device.deviceId && HEADPHONE_LABEL.test(device.label || ""));
+    if (candidate) setConnected(candidate);
+    else {
+      headphonesConnected = false;
+      updatePill();
+    }
+  } catch (error) {
+    console.warn("Rilevamento delle uscite audio non disponibile.", error);
+    headphonesConnected = false;
+    updatePill();
+  } finally {
+    detectionInProgress = false;
   }
 }
 
 async function chooseHeadphones() {
   const mediaDevices = navigator.mediaDevices;
   if (!mediaDevices || typeof mediaDevices.selectAudioOutput !== "function") {
-    alert("Questo browser non supporta la selezione delle uscite audio. Usa il selettore audio del dispositivo e tieni questa pagina aperta: il browser non consente ai siti di rilevare in modo affidabile le cuffie Bluetooth.");
+    alert("Il tuo browser non supporta la selezione delle uscite audio. L'app può rilevare automaticamente le cuffie solo se il browser rende disponibili i dispositivi e i loro nomi; prova con un browser desktop compatibile e HTTPS.");
     return;
   }
   try {
-    // La scelta esplicita dell'utente autorizza il browser a esporre questa uscita audio.
     const device = await mediaDevices.selectAudioOutput();
-    selectedOutputId = device.deviceId;
-    selectedOutputLabel = device.label || "uscita audio selezionata";
-    headphonesConnected = true;
+    setConnected(device);
     await routeAudioToSelectedOutput();
-    updatePill();
+    // Permission granted: labels may now be visible, so enable automatic connect/disconnect updates.
+    await detectHeadphones();
   } catch (error) {
     if (error.name !== "NotAllowedError") console.error("Selezione uscita audio non riuscita:", error);
   }
 }
 
-async function checkSelectedOutput() {
-  if (!selectedOutputId || !navigator.mediaDevices?.enumerateDevices) return;
-  try {
-    const devices = await navigator.mediaDevices.enumerateDevices();
-    const stillAvailable = devices.some(device => device.kind === "audiooutput" && device.deviceId === selectedOutputId);
-    if (!stillAvailable) {
-      selectedOutputId = null;
-      selectedOutputLabel = "";
-      headphonesConnected = false;
-      updatePill();
-    }
-  } catch (_) {
-    // La lista può essere limitata dalle impostazioni di privacy del browser: non dedurre disconnessioni.
-  }
-}
-
-function loadMyMusic(event) {
+async function loadMyMusic(event) {
   const file = event.target.files?.[0];
   if (!file) return;
   if (!file.type.startsWith("audio/") && !/\.(wav|mp3|m4a|aac|ogg)$/i.test(file.name)) {
@@ -163,7 +194,7 @@ function loadMyMusic(event) {
   myMusicURL = URL.createObjectURL(file);
   player.src = myMusicURL;
   player.load();
-  routeAudioToSelectedOutput();
+  await routeAudioToSelectedOutput();
   document.getElementById("musicName").textContent = `${file.name} (tua canzone)`;
   saveSongToBrowser(file);
 }
@@ -229,9 +260,7 @@ function unlockAudio() {
 }
 
 function playSound() {
-  if (!headphonesConnected || !staSuonando) {
-    if (!headphonesConnected) return;
-  } else return;
+  if (!headphonesConnected || staSuonando) return;
   unlockAudio();
   staSuonando = true;
   document.getElementById("stopBar").classList.remove("hidden");
@@ -241,7 +270,7 @@ function playSound() {
     routeAudioToSelectedOutput().then(() => player.play()).catch(() => stopAlarm());
     return;
   }
-  if (!audioCtx) return;
+  if (!audioCtx) { stopAlarm(); return; }
   const notes = [523.25, 587.33, 659.25, 783.99, 880, 783.99, 659.25, 587.33];
   let index = 0;
   function playNote() {
@@ -273,7 +302,7 @@ function stopAlarm() {
 
 function testNow() {
   if (!headphonesConnected) {
-    alert("Prima seleziona le cuffie con il pulsante 'Seleziona cuffie'. Il browser non permette all'app di confermare da sola che siano cuffie Bluetooth.");
+    alert("Non sono state rilevate cuffie. Se il browser non mostra i nomi dei dispositivi, premi 'Seleziona cuffie' una volta per autorizzare il rilevamento.");
     return;
   }
   unlockAudio();
@@ -286,10 +315,7 @@ function checkAlarms() {
   const hhmm = `${String(now.getHours()).padStart(2, "0")}:${String(now.getMinutes()).padStart(2, "0")}`;
   if (lastMinuteTriggered === minuteKey) return;
   const due = alarms.some(alarm => alarm.on && alarm.time === hhmm && alarm.days.includes(now.getDay()));
-  if (due && headphonesConnected) {
-    lastMinuteTriggered = minuteKey;
-    playSound();
-  }
+  if (due && headphonesConnected) { lastMinuteTriggered = minuteKey; playSound(); }
 }
 
 document.addEventListener("click", event => {
@@ -309,16 +335,17 @@ document.addEventListener("click", event => {
   actions[element.dataset.action]?.();
 });
 
-document.querySelectorAll("#dayPicker .day").forEach(button => {
-  button.addEventListener("click", () => button.classList.toggle("active"));
-});
+document.querySelectorAll("#dayPicker .day").forEach(button => button.addEventListener("click", () => button.classList.toggle("active")));
 document.getElementById("musicFile").addEventListener("change", loadMyMusic);
 document.getElementById("volume").addEventListener("input", event => { player.volume = Number(event.target.value) / 100; });
-if (navigator.mediaDevices?.addEventListener) navigator.mediaDevices.addEventListener("devicechange", checkSelectedOutput);
+if (navigator.mediaDevices?.addEventListener) navigator.mediaDevices.addEventListener("devicechange", detectHeadphones);
 
 player.src = DEFAULT_MUSIC;
 player.volume = 0.7;
 render();
 updatePill();
 loadSavedSong();
+detectHeadphones();
+// Polling fallback for browsers that don't dispatch devicechange consistently.
+setInterval(detectHeadphones, 5000);
 setInterval(checkAlarms, 1000);
