@@ -12,6 +12,8 @@ let manualHeadphonesEnabled = false;
 let selectedOutputId = null;
 let selectedOutputLabel = "";
 let myMusicURL = null;
+let savedMusicBlob = null;
+let savedMusicName = "Whisper-Wake-audio";
 let audioCtx = null;
 let staSuonando = false;
 let lastMinuteTriggered = "";
@@ -203,6 +205,8 @@ function loadMyMusic(event) {
   }
   if (myMusicURL?.startsWith("blob:")) URL.revokeObjectURL(myMusicURL);
   myMusicURL = URL.createObjectURL(file);
+  savedMusicBlob = file;
+  savedMusicName = file.name;
   player.src = myMusicURL;
   player.load();
   routeAudioToSelectedOutput();
@@ -213,6 +217,8 @@ function loadMyMusic(event) {
 function useDefault() {
   if (myMusicURL?.startsWith("blob:")) URL.revokeObjectURL(myMusicURL);
   myMusicURL = null;
+  savedMusicBlob = null;
+  savedMusicName = "Whisper-Wake-audio";
   player.src = DEFAULT_MUSIC;
   player.load();
   routeAudioToSelectedOutput();
@@ -252,7 +258,6 @@ async function saveSongToBrowser(file) {
     await new Promise((resolve, reject) => {
       const tx = db.transaction("musica", "readwrite");
       const store = tx.objectStore("musica");
-      // IndexedDB stores the original audio Blob locally; no base64 expansion.
       store.put(file, "canzoneDefault");
       store.put(file.name, "nomeCanzone");
       tx.oncomplete = resolve;
@@ -260,7 +265,7 @@ async function saveSongToBrowser(file) {
       tx.onabort = () => reject(tx.error || new Error("Salvataggio audio annullato."));
     });
     if (navigator.storage?.persist) {
-      try { await navigator.storage.persist(); } catch (_) { /* persistence request is optional */ }
+      try { await navigator.storage.persist(); } catch (_) {}
     }
     document.getElementById("musicName").textContent = `${file.name} (salvata sul dispositivo)`;
   } catch (error) {
@@ -287,7 +292,6 @@ async function loadSavedSong() {
     });
     if (!song) return;
     let savedBlob = song;
-    // Migrate audio saved by the previous version as a base64 data URL.
     if (typeof song === "string" && song.startsWith("data:audio/")) {
       savedBlob = await (await fetch(song)).blob();
       const migration = db.transaction("musica", "readwrite");
@@ -295,15 +299,48 @@ async function loadSavedSong() {
     }
     if (!(savedBlob instanceof Blob)) throw new Error("Il file audio salvato non è valido.");
     if (myMusicURL?.startsWith("blob:")) URL.revokeObjectURL(myMusicURL);
+    savedMusicBlob = savedBlob;
+    savedMusicName = typeof name === "string" && name ? name : "Whisper-Wake-audio";
     myMusicURL = URL.createObjectURL(savedBlob);
     player.src = myMusicURL;
     player.load();
-    if (typeof name === "string" && name) document.getElementById("musicName").textContent = `${name} (salvata sul dispositivo)`;
+    document.getElementById("musicName").textContent = `${savedMusicName} (salvata sul dispositivo)`;
     await routeAudioToSelectedOutput();
   } catch (error) {
     console.warn("Caricamento della canzone salvata non riuscito:", error);
   } finally {
     if (db) db.close();
+  }
+}
+
+async function exportSavedMusic() {
+  if (!savedMusicBlob) {
+    alert("Prima carica una canzone nelle impostazioni MUSICA.");
+    return;
+  }
+  if (typeof navigator.share !== "function") {
+    alert("Sul tuo browser/iPhone non è disponibile la condivisione. Apri l'app in Safari e riprova.");
+    return;
+  }
+  try {
+    const safeName = savedMusicName.replace(/[\\/:*?"<>|]/g, "-");
+    const file = new File([savedMusicBlob], safeName, {
+      type: savedMusicBlob.type || "audio/mpeg",
+      lastModified: Date.now()
+    });
+    if (navigator.canShare && !navigator.canShare({ files: [file] })) {
+      alert("Questo browser non può condividere file audio. Usa Safari sull'iPhone.");
+      return;
+    }
+    await navigator.share({
+      files: [file],
+      title: "Salva audio Whisper Wake"
+    });
+  } catch (error) {
+    if (error.name !== "AbortError") {
+      console.error("Esportazione audio non riuscita:", error);
+      alert("Impossibile aprire il menu Condividi. Riprova dall'app Safari.");
+    }
   }
 }
 
@@ -385,6 +422,7 @@ document.addEventListener("click", event => {
     "stop-alarm": () => { stopAlarm(); alert("Sveglia fermata ✅ Buongiorno!"); },
     "test-now": testNow,
     "use-default": useDefault,
+    "export-music": exportSavedMusic,
     "choose-headphones": chooseHeadphones,
     "toggle-manual-headphones": setManualHeadphones
   };
