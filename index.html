@@ -51,9 +51,10 @@
       <div class="sheet full">
         <div class="sheet-top"><h2 id="settingsTitle">⚙️ Impostazioni</h2><button type="button" data-action="close-settings" aria-label="Chiudi">✕</button></div>
         <div class="section">
-          <p class="section-title">RILEVAMENTO AUTOMATICO CUFFIE</p>
-          <p class="hint">Whisper Wake controlla automaticamente i dispositivi audio collegati e si aggiorna quando cambiano. Per motivi di privacy, alcuni browser richiedono di autorizzare o selezionare l'uscita una volta. Il riconoscimento del tipo di cuffia dipende dai nomi che il browser rende disponibili.</p>
-          <button class="btn-test" type="button" data-action="choose-headphones">🎧 Attiva rilevamento / seleziona cuffie</button>
+          <p class="section-title">CUFFIE</p>
+          <p class="hint">Collega le cuffie al dispositivo, poi attivale qui. La modalità manuale è utile nei browser che non espongono lo stato Bluetooth alle pagine web. Se il browser supporta il rilevamento, la disconnessione verrà rilevata automaticamente.</p>
+          <button id="manualHeadphonesButton" class="btn-test" type="button" data-action="toggle-manual-headphones" aria-pressed="false">🎧 Attiva cuffie manualmente</button>
+          <button class="btn-secondary" type="button" data-action="choose-headphones">Seleziona uscita audio (facoltativo)</button>
           <button class="btn-secondary" type="button" data-action="test-now">▶️ Prova il suono</button>
           <button class="btn-stop" type="button" data-action="stop-alarm">⏹️ Ferma Suono</button>
         </div>
