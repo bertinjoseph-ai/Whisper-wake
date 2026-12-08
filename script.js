@@ -204,6 +204,10 @@ function fermaSvegliaOra(){
   document.getElementById('stopBar').classList.add('hidden');
   alert("Sveglia fermata ✅ Buongiorno!");
 }
+if (!cuffieCollegate) {
+  alert('⚠️ PRIMA COLLEGA LE CUFFIE!\n\nLe hai staccate, se faccio la prova ora suona dal telefono e sveglia tutti!\n\n1. Collega le cuffie\n2. Tocca il riquadro verde in alto\n3. Poi fai la prova');
+  return;
+}
 function testNow(){
   sbloccaAudio();
   sbloccaRilevamento();
