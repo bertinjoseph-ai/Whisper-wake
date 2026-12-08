@@ -1,0 +1,104 @@
+<link rel="apple-touch-icon" href="https://i.postimg.cc/pLDMjTXm/2020cc27-ebba-82da-483b-3eb8c6e0551b.jpg">
+<link rel="apple-touch-icon" sizes="180x180" href="https://i.postimg.cc/pLDMjTXm/2020cc27-ebba-82da-483b-3eb8c6e0551b.jpg">
+<link rel="icon" type="image/jpeg" href="https://i.postimg.cc/pLDMjTXm/2020cc27-ebba-82da-483b-3eb8c6e0551b.jpg">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="Whisper Wake">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<title>Whisper Wake - La sveglia che sussurra solo a te</title>
+
+<div class="app">
+  <header class="header">
+    <div>
+      <p class="greeting">Buonanotte 🌙</p>
+      <h1>Whisper Wake</h1>
+<p class="tagline">La sveglia che sussurra nelle cuffie 🎧</p>
+    </div>
+    <button class="icon-btn" onclick="openSettings()">⚙️</button>
+  </header>
+
+  <div id="statusPill" class="pill off" onclick="openSettings()">
+    <span id="statusDot">🔴</span>
+    <span id="statusText">Cuffie non collegate</span>
+    <span class="chevron">›</span>
+  </div>
+
+  <!-- PULSANTE STOP - appare solo quando suona -->
+  <div id="stopBar" class="stop-bar hidden">
+    <span>⏰ Sta suonando in cuffia...</span>
+    <button onclick="fermaSvegliaOra()">⏹️ STOP</button>
+  </div>
+
+  <div id="alarmList"></div>
+
+  <div class="empty" id="emptyState">
+    <div class="empty-icon">⏰</div>
+    <p>Nessuna sveglia</p>
+    <small>Premi + per crearne una</small>
+  </div>
+
+  <button class="fab" onclick="openAdd()">+</button>
+
+  <!-- AGGIUNGI SVEGLIA -->
+  <div id="addModal" class="modal hidden">
+    <div class="sheet">
+      <div class="sheet-handle"></div>
+      <div class="sheet-top">
+        <h2>Nuova Sveglia</h2>
+        <button onclick="closeAdd()">✕</button>
+      </div>
+      <label>Nome sveglia</label>
+      <input id="newName" type="text" placeholder="Es. Lavoro, Palestra..." value="Sveglia">
+      <label>Orario</label>
+      <input id="newTime" type="time" value="07:30">
+      <label>Giorni</label>
+      <div class="days">
+        <button data-day="1" class="day active">Lun</button>
+        <button data-day="2" class="day active">Mar</button>
+        <button data-day="3" class="day active">Mer</button>
+        <button data-day="4" class="day active">Gio</button>
+        <button data-day="5" class="day active">Ven</button>
+        <button data-day="6" class="day">Sab</button>
+        <button data-day="0" class="day">Dom</button>
+      </div>
+      <button class="btn-main" onclick="saveAlarm()">Salva Sveglia</button>
+    </div>
+  </div>
+
+  <!-- IMPOSTAZIONI -->
+  <div id="settingsPage" class="modal hidden">
+    <div class="sheet full">
+      <div class="sheet-top">
+        <h2>⚙️ Impostazioni</h2>
+        <button onclick="closeSettings()">✕</button>
+      </div>
+      <div class="section">
+        <p class="section-title">CUFFIE BLUETOOTH - AUTO</p>
+        <div class="row">
+          <span>🎧 Cuffie collegate (auto)</span>
+          <label class="switch"><input type="checkbox" id="simCuffie" onchange="updateSim()"><span></span></label>
+        </div>
+        <p class="hint">L'app riconosce da sola le cuffie. Se sono OFF, la sveglia NON suonerà per non dare fastidio ai vicini.</p>
+        <button class="btn-test" onclick="testNow()">▶️ TESTA ORA - Prova in cuffia</button>
+        <button class="btn-stop" onclick="fermaSvegliaOra()">⏹️ Ferma Suono</button>
+      </div>
+      <div class="section">
+        <p class="section-title">MUSICA</p>
+        <div class="row"><span>🎵 <span id="musicName">Musica Classica Rilassante</span></span></div>
+        <input type="file" id="musicFile" accept="*/*" onchange="loadMyMusic(event)">
+        <p class="hint">Puoi caricare WAV, MP3, M4A. Resta salvata anche se chiudi l'app.</p>
+        <button class="btn-secondary" onclick="useDefault()">Torna alla Classica di Default</button>
+      </div>
+      <div class="section">
+        <p class="section-title">SUONO</p>
+        <div class="row"><span>🔊 Volume</span><input type="range" id="volume" min="0" max="100" value="70" onchange="setVolume(this.value)"></div>
+        <div class="row"><span>🌅 Dissolvenza - sale piano piano</span><label class="switch"><input type="checkbox" id="fadeIn" checked><span></span></label></div>
+        <div class="row"><span>😴 Snooze 5 minuti</span><label class="switch"><input type="checkbox" id="snooze" checked><span></span></label></div>
+      </div>
+      <div class="section">
+        <p class="section-title">INFO</p>
+        <p class="hint">Icona scelta: 1 - Neon Blu/Viola. Questa sveglia suona SOLO in cuffia Bluetooth. Se stacchi le cuffie, si ferma subito.</p>
+      </div>
+    </div>
+  </div>
+  <audio id="player" loop></audio>
+</div>
