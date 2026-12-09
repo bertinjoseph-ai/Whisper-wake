@@ -1,0 +1,6 @@
+{
+  "appId": "ai.bertinjoseph.whisperwake",
+  "appName": "Whisper Wake",
+  "webDir": "dist",
+  "bundledWebRuntime": false
+}
