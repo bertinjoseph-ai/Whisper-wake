@@ -2,78 +2,64 @@
 <html lang="it">
 <head>
   <meta charset="UTF-8">
-  <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <meta name="theme-color" content="#1a1a2e">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <meta name="theme-color" content="#111827">
   <meta name="apple-mobile-web-app-capable" content="yes">
   <meta name="apple-mobile-web-app-title" content="Whisper Wake">
-  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
-  <title>Whisper Wake - La sveglia che sussurra solo a te</title>
+  <title>Whisper Wake</title>
   <link rel="stylesheet" href="style.css">
-  <link rel="apple-touch-icon" sizes="180x180" href="https://i.postimg.cc/pLDMjTXm/2020cc27-ebba-82da-483b-3eb8c6e0551b.jpg">
-  <link rel="icon" type="image/jpeg" href="https://i.postimg.cc/pLDMjTXm/2020cc27-ebba-82da-483b-3eb8c6e0551b.jpg">
 </head>
 <body>
   <main class="app">
-    <header class="header">
-      <div>
-        <p class="greeting">Buonanotte 🌙</p>
-        <h1>Whisper Wake</h1>
-        <p class="tagline">La sveglia che sussurra nelle cuffie 🎧</p>
-      </div>
-      <button class="icon-btn" type="button" data-action="open-settings" aria-label="Apri impostazioni">⚙️</button>
+    <header class="topbar">
+      <div><p id="greeting" class="eyebrow">BUONGIORNO</p><h1>Whisper Wake</h1></div>
+      <button class="icon-button" data-action="open-settings" aria-label="Impostazioni">⚙</button>
     </header>
-    <button id="statusPill" class="pill off" type="button" data-action="open-settings">
-      <span id="statusDot">🔴</span><span id="statusText">Cuffie non rilevate</span><span class="chevron">›</span>
-    </button>
-    <div id="stopBar" class="stop-bar hidden">
-      <span>⏰ Sta suonando nell'uscita audio selezionata...</span>
-      <button type="button" data-action="stop-alarm">⏹️ STOP</button>
-    </div>
-    <div id="alarmList"></div>
-    <div class="empty" id="emptyState"><div class="empty-icon">⏰</div><p>Nessuna sveglia</p><small>Premi + per crearne una</small></div>
-    <button class="fab" type="button" data-action="open-add" aria-label="Aggiungi sveglia">+</button>
 
-    <section id="addModal" class="modal hidden" role="dialog" aria-modal="true" aria-labelledby="addTitle">
-      <div class="sheet">
-        <div class="sheet-handle"></div>
-        <div class="sheet-top"><h2 id="addTitle">Nuova Sveglia</h2><button type="button" data-action="close-add" aria-label="Chiudi">✕</button></div>
-        <label for="newName">Nome sveglia</label><input id="newName" type="text" maxlength="60" placeholder="Es. Lavoro, Palestra..." value="Sveglia">
-        <label for="newTime">Orario</label><input id="newTime" type="time" value="07:30">
-        <span class="field-label">Giorni</span>
-        <div class="days" id="dayPicker">
-          <button type="button" data-day="1" class="day active">Lun</button><button type="button" data-day="2" class="day active">Mar</button><button type="button" data-day="3" class="day active">Mer</button><button type="button" data-day="4" class="day active">Gio</button><button type="button" data-day="5" class="day active">Ven</button><button type="button" data-day="6" class="day">Sab</button><button type="button" data-day="0" class="day">Dom</button>
-        </div>
-        <button class="btn-main" type="button" data-action="save-alarm">Salva Sveglia</button>
-      </div>
+    <section class="hero">
+      <time id="clock" class="clock">00:00</time>
+      <p id="date" class="date"></p>
+      <button id="headphonesStatus" class="status-chip" data-action="open-settings"><span>●</span><b id="statusText">Cuffie non rilevate</b></button>
     </section>
 
-    <section id="settingsPage" class="modal hidden" role="dialog" aria-modal="true" aria-labelledby="settingsTitle">
-      <div class="sheet full">
-        <div class="sheet-top"><h2 id="settingsTitle">⚙️ Impostazioni</h2><button type="button" data-action="close-settings" aria-label="Chiudi">✕</button></div>
-        <div class="section">
-          <p class="section-title">CUFFIE</p>
-          <p class="hint">Collega le cuffie al dispositivo, poi attivale qui. La modalità manuale è utile nei browser che non espongono lo stato Bluetooth alle pagine web. Se il browser supporta il rilevamento, la disconnessione verrà rilevata automaticamente.</p>
-          <button id="manualHeadphonesButton" class="btn-test" type="button" data-action="toggle-manual-headphones" aria-pressed="false">🎧 Attiva cuffie manualmente</button>
-          <button class="btn-secondary" type="button" data-action="choose-headphones">Seleziona uscita audio (facoltativo)</button>
-          <button class="btn-secondary" type="button" data-action="test-now">▶️ Prova il suono</button>
-          <button class="btn-stop" type="button" data-action="stop-alarm">⏹️ Ferma Suono</button>
-        </div>
-        <div class="section">
-          <p class="section-title">MUSICA</p><div class="row"><span id="musicName">Musica Classica Rilassante</span></div>
-          <input type="file" id="musicFile" accept="audio/*,.wav,.mp3,.m4a"><p class="hint">Puoi caricare WAV, MP3 o M4A. Resta salvata nel browser.</p>
-          <button class="btn-secondary" type="button" data-action="export-music">📂 Esporta/Salva su File su iPhone</button>
-          <button class="btn-secondary" type="button" data-action="use-default">Torna alla Classica di Default</button>
-        </div>
-        <div class="section">
-          <p class="section-title">SUONO</p>
-          <div class="row"><label for="volume">🔊 Volume</label><input type="range" id="volume" min="0" max="100" value="70"></div>
-          <div class="row"><span>🌅 Dissolvenza - sale piano piano</span><label class="switch" aria-label="Dissolvenza"><input type="checkbox" id="fadeIn" checked><span></span></label></div>
-          <div class="row"><span>😴 Snooze 5 minuti</span><label class="switch" aria-label="Snooze"><input type="checkbox" id="snooze" checked><span></span></label></div>
-        </div>
-      </div>
+    <section class="next-card">
+      <div><p class="eyebrow">PROSSIMA SVEGLIA</p><strong id="nextAlarm">Nessuna sveglia</strong></div>
+      <button class="add-button" data-action="open-add" aria-label="Aggiungi sveglia">＋</button>
     </section>
-    <audio id="player" loop preload="metadata"></audio>
+
+    <section>
+      <div class="section-title"><h2>Le tue sveglie</h2><span id="alarmCount">0 attive</span></div>
+      <div id="alarmList" class="alarm-list"></div>
+    </section>
   </main>
+
+  <div id="addModal" class="backdrop hidden" role="dialog" aria-modal="true">
+    <form id="alarmForm" class="sheet">
+      <div class="handle"></div><h2>Nuova sveglia</h2>
+      <label>Nome<input id="alarmName" type="text" maxlength="50" value="Buongiorno" required></label>
+      <label>Orario<input id="alarmTime" type="time" value="07:30" required></label>
+      <p class="field-label">Giorni</p>
+      <div id="dayPicker" class="days"></div>
+      <button class="primary full" type="submit">Salva sveglia</button>
+    </form>
+  </div>
+
+  <div id="settingsModal" class="backdrop hidden" role="dialog" aria-modal="true">
+    <section class="sheet">
+      <div class="handle"></div><h2>Impostazioni</h2>
+      <div class="setting"><span>Volume</span><input id="volume" type="range" min="0" max="100" value="70"></div>
+      <div class="setting"><span>Musica</span><input id="musicFile" type="file" accept="audio/*"></div>
+      <button class="primary full" data-action="enable-audio" type="button">Attiva audio dell’app</button>
+      <button class="secondary full" data-action="close-settings" type="button">Chiudi</button>
+    </section>
+  </div>
+
+  <div id="ringing" class="ringing hidden" role="alertdialog" aria-modal="true">
+    <div class="ringing-icon">♫</div><p class="eyebrow">È ORA</p><h2 id="ringingName">Buongiorno</h2>
+    <button class="stop" data-action="stop" type="button">Spegni sveglia</button>
+  </div>
+
+  <audio id="player" loop preload="metadata"></audio>
   <script src="script.js"></script>
 </body>
 </html>
